@@ -1,10 +1,78 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { BsGoogle } from "react-icons/bs";
 import Image from "next/image";
+import { ChangeEvent, FormEvent, useState } from "react";
+import CustomButton from "@/components/ui/customButton";
+import { returnAxiosErrorMesssage, toastMessage } from "@/lib/helpers";
+import axios from "axios";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 function RegisterPage() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+
+    if (form.name.trim().length === 0) {
+      toastMessage("error", "Please provide your name");
+      return;
+    }
+
+    if (form.email.trim().length === 0) {
+      toastMessage("error", "Email is required");
+      return;
+    }
+
+    if (form.password.length < 5) {
+      toastMessage("error", "Password must be greater than 4 characters");
+      return;
+    }
+
+    if (form.password != form.confirmPassword) {
+      toastMessage("error", "Passwords do not match");
+      return;
+    }
+
+    // make api call
+    const promise = axios.post("/api/auth/register", {
+      ...form,
+    });
+
+    setIsSubmitting(true);
+    toast.promise(promise, {
+      loading: "Creating your account...",
+      success: (res) => {
+        setIsSubmitting(false);
+        setForm({ name: "", email: "", password: "", confirmPassword: "" });
+        router.push("/login");
+        return res.data.message;
+      },
+      error: (error) => {
+        setIsSubmitting(false);
+        return returnAxiosErrorMesssage(error);
+      },
+    });
+  };
+
   return (
     <div className="grid grid-cols-3 min-h-screen">
       {/* register form main container */}
@@ -34,7 +102,7 @@ function RegisterPage() {
             <div className="flex-1 border-t border-gray-300"></div>
           </div>
 
-          <form className="mt-5 flex flex-col gap-3">
+          <form className="mt-5 flex flex-col gap-3" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-1">
               <label htmlFor="name" className="text-xs font-semibold">
                 Name
@@ -43,7 +111,10 @@ function RegisterPage() {
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
                 placeholder="Name"
                 type="text"
-                required
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -54,7 +125,10 @@ function RegisterPage() {
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
                 placeholder="Email"
                 type="email"
-                required
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -65,7 +139,10 @@ function RegisterPage() {
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
                 placeholder="Password"
                 type="password"
-                required
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -76,10 +153,20 @@ function RegisterPage() {
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
                 placeholder="Repeat password"
                 type="password"
-                required
+                name="confirmPassword"
+                value={form.confirmPassword}
+                onChange={handleChange}
+                disabled={isSubmitting}
               />
             </div>
-            <Button type="submit">Register</Button>
+            <CustomButton
+              type="submit"
+              className="rounded-md"
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
+            >
+              Register
+            </CustomButton>
           </form>
         </div>
       </div>

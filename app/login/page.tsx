@@ -1,10 +1,64 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { BsGoogle } from "react-icons/bs";
 import Image from "next/image";
+import { ChangeEvent, FormEvent, useState } from "react";
+import CustomButton from "@/components/ui/customButton";
+import { toastMessage } from "@/lib/helpers";
+import { signIn } from "next-auth/react";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 function LoginPage() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setForm({
+      ...form,
+      [event.target.name]: event.target.value,
+    });
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+
+    if (form.email.trim() == "" || form.password.trim() == "") {
+      toastMessage("error", "Please provide your email and password");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const promise = signIn("credentials", {
+      email: form.email,
+      password: form.password,
+    });
+
+    toast.promise(promise, {
+      loading: "Logging in...",
+      success: (res: any) => {
+        if (res?.error) {
+          setIsSubmitting(false);
+          throw new Error("Wrong email or password");
+        }
+        router.push("/dashboard");
+        return "Logged in successful";
+      },
+      error: (error) => {
+        setIsSubmitting(false);
+        return error.message || "Invalid credentials";
+      },
+    });
+  };
+
   return (
     <div className="grid grid-cols-3 min-h-screen">
       {/* login form main container */}
@@ -34,7 +88,7 @@ function LoginPage() {
             <div className="flex-1 border-t border-gray-300"></div>
           </div>
 
-          <form className="mt-5 flex flex-col gap-3">
+          <form className="mt-5 flex flex-col gap-3" onSubmit={handleSubmit}>
             <div className="flex gap-1 flex-col">
               <label htmlFor="email" className="text-sm font-bold">
                 Email
@@ -43,6 +97,10 @@ function LoginPage() {
                 type="email"
                 placeholder="Email"
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
+                value={form.email}
+                name="email"
+                disabled={isSubmitting}
+                onChange={handleChange}
               />
             </div>
             <div className="flex gap-1 flex-col">
@@ -53,6 +111,10 @@ function LoginPage() {
                 type="password"
                 placeholder="Password"
                 className="focus:border-orange-500! disabled:bg-gray-100 disabled:text-gray-500"
+                value={form.password}
+                name="password"
+                disabled={isSubmitting}
+                onChange={handleChange}
               />
             </div>
             <div className="text-right">
@@ -60,7 +122,13 @@ function LoginPage() {
                 Forgot your password?
               </Link>
             </div>
-            <Button type="submit">Log in</Button>
+            <CustomButton
+              type="submit"
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
+            >
+              Log in
+            </CustomButton>
           </form>
         </div>
       </div>
