@@ -40,6 +40,7 @@ function LoginPage() {
     const promise = signIn("credentials", {
       email: form.email,
       password: form.password,
+      redirect: false,
     });
 
     toast.promise(promise, {
