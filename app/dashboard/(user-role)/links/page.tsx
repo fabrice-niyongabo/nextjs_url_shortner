@@ -1,5 +1,7 @@
+import CopyButton from "@/components/CopyButton";
 import NotFound from "@/components/NotFound";
 import PageHeader from "@/components/PageHeader";
+import ShareButton from "@/components/ShareButton";
 import { Button } from "@/components/ui/button";
 import { PaginationWithLinks } from "@/components/ui/pagination-with-links";
 import { protectedUserSession } from "@/lib/authProtected";
@@ -90,23 +92,17 @@ async function LinksPage({ searchParams }: PageProps) {
                   {link.title}
                 </a>
                 <div className="flex items-center justify-center gap-2">
-                  <Button
-                    variant={"outline"}
-                    size={"sm"}
-                    className="hover:cursor-pointer hover:bg-amber-600 hover:text-white"
-                  >
-                    <CopyIcon />
-                    <span>Copy</span>
-                  </Button>
-                  <Button
-                    variant={"outline"}
-                    size={"sm"}
-                    className="hover:cursor-pointer hover:bg-amber-600 hover:text-white"
-                  >
-                    <Share2 />
-                    <span>Share</span>
-                  </Button>
-                  <Link href={"/dashboard/links/" + link.id}>
+                  <CopyButton
+                    textToCopy={`${protocal}://${header.get("host")}/${
+                      link.shortCode
+                    }`}
+                  />
+                  <ShareButton
+                    url={`${protocal}://${header.get("host")}/${
+                      link.shortCode
+                    }`}
+                  />
+                  <Link href={"/dashboard/links/" + link.shortCode}>
                     <Button
                       variant={"outline"}
                       size={"sm"}
