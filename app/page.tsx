@@ -5,7 +5,7 @@ export default function Home() {
     <div className="bg-[#031F39] py-10">
       <Container>
         <h2 className="text-5xl text-white text-center font-medium">
-          Build stronger digital connections
+          Build stronger digital connecttinns
         </h2>
         <p className="text-center text-white text-xl mt-5">
           Use our URL shortener to engage your audience and connect them to the
